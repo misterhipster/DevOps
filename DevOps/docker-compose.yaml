@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ../Backend
+      dockerfile: Dockerfile
+    image: backend:2.0
+    container_name: backend-service
+
+    volumes:
+      - backend-data:/app/storage
+    command: >
+      sh -c "
+        ln -sf /app/storage/data.txt /app/data.txt &&
+        java -jar app.jar
+      "
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../frontend/frontend
+      dockerfile: Dockerfile
+    image: frontend:2.0
+    container_name: frontend-service
+    ports:
+      - "88:88"  
+    depends_on:
+      - backend
+    networks:
+      - app-network
+    restart: unless-stopped
+
+volumes:
+  backend-data:
+    driver: local
+
+networks:
+  app-network:
+    driver: bridge
